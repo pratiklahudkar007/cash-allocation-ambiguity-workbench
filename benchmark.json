@@ -1,0 +1,75 @@
+{
+  "seeds": 300,
+  "results": {
+    "unique": {
+      "greedy_incomplete": 0,
+      "maxflow_incomplete": 0,
+      "unique": 300,
+      "ambiguous": 0,
+      "holds": 0,
+      "infeasible": 0,
+      "false_unique": 0,
+      "truth_in_ranges": 300
+    },
+    "greedy_trap": {
+      "greedy_incomplete": 300,
+      "maxflow_incomplete": 0,
+      "unique": 300,
+      "ambiguous": 0,
+      "holds": 0,
+      "infeasible": 0,
+      "false_unique": 0,
+      "truth_in_ranges": 300
+    },
+    "ambiguous": {
+      "greedy_incomplete": 0,
+      "maxflow_incomplete": 0,
+      "unique": 0,
+      "ambiguous": 300,
+      "holds": 0,
+      "infeasible": 0,
+      "false_unique": 0,
+      "truth_in_ranges": 300
+    },
+    "capacity_shortage": {
+      "greedy_incomplete": 300,
+      "maxflow_incomplete": 300,
+      "unique": 0,
+      "ambiguous": 0,
+      "holds": 0,
+      "infeasible": 300,
+      "false_unique": 0,
+      "truth_in_ranges": 0
+    },
+    "known_inventory_gap": {
+      "greedy_incomplete": 0,
+      "maxflow_incomplete": 0,
+      "unique": 0,
+      "ambiguous": 0,
+      "holds": 300,
+      "infeasible": 0,
+      "false_unique": 0,
+      "truth_in_ranges": 300
+    },
+    "hidden_wrong_links": {
+      "greedy_incomplete": 0,
+      "maxflow_incomplete": 0,
+      "unique": 300,
+      "ambiguous": 0,
+      "holds": 0,
+      "infeasible": 0,
+      "false_unique": 300,
+      "truth_in_ranges": 0
+    },
+    "partial_invoice_use": {
+      "greedy_incomplete": 0,
+      "maxflow_incomplete": 0,
+      "unique": 0,
+      "ambiguous": 300,
+      "holds": 0,
+      "infeasible": 0,
+      "false_unique": 0,
+      "truth_in_ranges": 300
+    }
+  }
+}

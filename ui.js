@@ -1,0 +1,23 @@
+'use strict';
+const $=s=>document.querySelector(s),num=v=>v===null?'—':v.toLocaleString('en-US');
+function el(t,v,c){let e=document.createElement(t);if(v!==undefined)e.textContent=v;if(c)e.className=c;return e}
+function svg(t,attrs,text){let e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e}
+async function req(url,data){let r=await fetch(url,data===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});if(!r.ok){let d=await r.json().catch(()=>({detail:'Error'}));throw Error(typeof d.detail==='string'?d.detail:JSON.stringify(d.detail))}return r}
+function payload(){return {receipts:JSON.parse($('#receipts').value),invoices:JSON.parse($('#invoices').value),links:JSON.parse($('#links').value),inventory_verified:$('#inventory').checked}}
+function draw(r){let height=70+Math.max(r.receipts.length,r.invoices.length)*48,g=svg('svg',{viewBox:'0 0 760 '+height,role:'img','aria-label':'Single feasible allocation witness; table gives exact ranges'}),left=new Map(),right=new Map();
+ g.append(svg('text',{x:20,y:25,fill:'#303529','font-weight':700},'Receipts / allocated cents'),svg('text',{x:530,y:25,fill:'#303529','font-weight':700},'Invoices / allocated cents'));
+ r.receipts.forEach((x,i)=>left.set(x.id,54+i*48));r.invoices.forEach((x,i)=>right.set(x.id,54+i*48));
+ for(const e of r.edges){let y=left.get(e.receipt),z=right.get(e.invoice),path=svg('path',{d:'M215 '+y+' C 380 '+y+',380 '+z+',530 '+z,fill:'none',stroke:e.witness?'#72916a':'#c5c9bc','stroke-width':e.witness?Math.min(10,2+8*e.witness/Math.max(1,r.receipt_total)):1,'stroke-dasharray':e.lower!==e.upper?'6 4':'none'});path.append(svg('title',{},e.receipt+' → '+e.invoice+': '+num(e.witness)+' cents'));g.append(path)}
+ r.receipts.forEach(x=>{let y=left.get(x.id);g.append(svg('rect',{x:10,y:y-15,width:205,height:30,rx:4,fill:'#e5ebdc'}),svg('text',{x:18,y:y+5,fill:'#303529','font-size':12},x.id.slice(0,16)+' '+num(x.allocated)+'/'+num(x.cents)))});
+ r.invoices.forEach(x=>{let y=right.get(x.id);g.append(svg('rect',{x:530,y:y-15,width:220,height:30,rx:4,fill:'#eee4d2'}),svg('text',{x:538,y:y+5,fill:'#303529','font-size':12},x.id.slice(0,16)+' '+num(x.allocated)+'/'+num(x.capacity)))});
+ $('#graph').replaceChildren(g);
+}
+function render(r){let s=$('#stats');s.replaceChildren();for(const [k,v] of [['Decision',r.status],['Receipt cents',num(r.receipt_total)],['Greedy total',num(r.greedy_flow)],['Maximum flow',num(r.max_flow)]]){let a=el('article',undefined,'stat');a.append(el('span',k),el('strong',v));s.append(a)}
+ $('#reason').textContent=r.reason+' · Unallocated '+num(r.unallocated)+' cents · '+r.ambiguous_edges+' variable edges among full solutions.';
+ draw(r);let tb=$('#edgeRows');tb.replaceChildren();for(const e of r.edges){let tr=el('tr');for(const v of [e.receipt,e.invoice,num(e.capacity),num(e.witness),num(e.lower),num(e.upper),e.lower===null?'No full solution':e.lower===e.upper?'Fixed':'Variable'])tr.append(el('td',v));tb.append(tr)}
+ $('#status').textContent=r.status+' · '+r.edges.length+' candidate links assessed';
+}
+async function evaluate(){try{render(await(await req('/api/analyze',payload())).json())}catch(e){$('#status').textContent='Input error: '+e.message;for(const id of ['#stats','#reason','#graph','#edgeRows'])$(id).replaceChildren()}}
+async function load(){try{let q=await(await req('/api/sample?'+new URLSearchParams({scenario:$('#scenario').value,seed:$('#seed').value}))).json();for(const k of ['receipts','invoices','links'])$('#'+k).value=JSON.stringify(q[k],null,2);$('#inventory').checked=q.inventory_verified;await evaluate()}catch(e){$('#status').textContent=e.message}}
+async function init(){try{for(const s of await(await req('/api/scenarios')).json()){let o=el('option',s.replaceAll('_',' '));o.value=s;$('#scenario').append(o)}$('#scenario').value='greedy_trap';await load();let b=await(await req('/api/benchmark')).json();for(const [k,v] of Object.entries(b.results)){let tr=el('tr');for(const x of [k.replaceAll('_',' '),v.greedy_incomplete,v.maxflow_incomplete,v.unique,v.ambiguous,v.false_unique,v.holds])tr.append(el('td',typeof x==='number'?x+' / '+b.seeds:x));$('#bench').append(tr)}}catch(e){$('#status').textContent=e.message}}
+$('#load').onclick=load;$('#run').onclick=evaluate;$('#export').onclick=async()=>{try{let r=await req('/api/export',payload()),url=URL.createObjectURL(await r.blob()),a=el('a');a.href=url;a.download='allocation-evidence.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch(e){$('#status').textContent='Export error: '+e.message}};init();
